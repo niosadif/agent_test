@@ -1,0 +1,31 @@
+name: governance
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  adr-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Require ADR for contract/core changes
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+
+          need=0
+          echo "$changed" | grep -Eq '^(docs/api/|docs/architecture\.md|src/core/)' && need=1
+
+          if [ "$need" = "1" ]; then
+            if echo "$changed" | grep -q '^docs/adr/' || echo "$PR_BODY" | grep -qE 'ADR-[0-9]{4}'; then
+              echo "ADR check passed"
+            else
+              echo "::error::命中契约/核心路径，请在 docs/adr/ 新增 ADR，或在 PR 描述引用 ADR-xxxx"
+              exit 1
+            fi
+          fi

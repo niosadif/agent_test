@@ -1,0 +1,4 @@
+/AGENTS.md                 @team/arch
+/docs/adr/                     @team/arch
+/docs/api/                     @team/backend
+/docs/architecture.md @team/arch
